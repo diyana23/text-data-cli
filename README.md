@@ -80,6 +80,54 @@ python main.py -i data/input.txt --mode stats
 ```bash
 python -m unittest discover tests -v
 ```
+---
+## Проверка негативных сценариев
+
+| Сценарий | Команда | Код выхода |
+|---|---|---|
+| Успешный запуск | `python main.py -i data/input.txt -o data/output.txt, echo $LASTEXITCODE` | 0 |
+| Нет файла | `python main.py -i missing.txt, echo $LASTEXITCODE` | 1 |
+| Путь — папка | `python main.py -i data, echo $LASTEXITCODE ` | 1 |
+| Пустой файл | `python main.py -i data/empty.txt, echo $LASTEXITCODE` | 0 (предупреждение) |
+| Битый формат | `python main.py -i data/broken.txt, echo $LASTEXITCODE` | 3 |
+| Нет прав на запись | `python main.py -i data/input.txt -o C:\Windows\out.txt, echo $LASTEXITCODE` | 2 |
+
+### Пример вывода (путь — папка)
+
+```text
+  Загрузка файла: data
+Ошибка: путь 'data' указывает на папку, а не на файл
+```
+
+### Пример вывода (битый формат)
+
+```text
+  Загрузка файла: data\broken.txt
+Ошибка: файл 'data\broken.txt' имеет неверную кодировку (ожидается UTF-8)
+```
+
+### Пример вывода (нет прав на запись)
+
+```text
+  Загрузка файла: data\input.txt
+  Загружено символов: 172
+
+  Фильтры не заданы — возвращаю исходный текст
+Ошибка: нет прав на запись в 'C:\Windows\out.txt'
+```
+
+## Пример содержимого data/app.log (6–10 строк)
+
+```text
+[2026-12-21 03:26:40] [INFO] Фильтры не заданы
+[2026-12-21 03:26:40] [ERROR] Нет прав на запись: C:\Windows\out.txt
+[2026-12-21 03:29:23] [INFO] Запуск text-data-cli v1.0.0
+[2026-12-21 03:29:23] [INFO] Аргументы: Namespace(input='data\\input.txt', output='data\\output.txt', mode='process', replace_old='плохой', replace_new='хороший', prefix=None, min_word_length=None, verbose=True)
+[2026-12-21 03:29:23] [INFO] Загружено данных: 172 символов из data\input.txt
+[2026-12-21 03:29:23] [INFO] Применён фильтр: replacer, объём: 173
+[2026-12-21 03:29:23] [INFO] Результат сохранён: data\output.txt
+[2026-12-21 03:29:23] [INFO] Завершение работы
+```
 
 ## Автор, группа
 
